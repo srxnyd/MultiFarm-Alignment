@@ -1,0 +1,4 @@
+﻿split,pair,method,weight,threshold,predicted,reference,correct,precision,recall,f1,top1_correct,budget,budget_correct
+试跑,cmt-cn → conference-en,名称,0.0,0.4,24,13,10,0.4166666666666667,0.7692307692307693,0.5405405405405406,10,24,10
+试跑,cmt-cn → conference-en,名称＋固定混合,0.25,0.4,22,13,10,0.45454545454545453,0.7692307692307693,0.5714285714285714,10,24,10
+试跑,cmt-cn → conference-en,名称＋保守重排,0.1,0.4,24,13,10,0.4166666666666667,0.7692307692307693,0.5405405405405406,10,24,10

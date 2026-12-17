@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiFarm 中英本体对齐</title>
+<style>
+  :root { color-scheme: light; --ink: #17283a; --muted: #43576b; --accent: #08766a; --line: #d7e2e8; --paper: #f3f7f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, 'Microsoft YaHei', sans-serif; }
+  header { background: #142c3d; color: #fff; }
+  header div, main { width: min(1100px, 100% - 36px); margin: auto; }
+  header div { padding: 32px 0; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+  header nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; }
+  header nav a { color: #c4ece6; text-underline-offset: 4px; }
+  main { display: grid; gap: 16px; padding: 24px 0 40px; }
+  section { border: 1px solid var(--line); border-radius: 12px; background: white; padding: 18px; min-width: 0; }
+  h2 { font-size: 1.12rem; margin: 0 0 12px; }
+  .controls, .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  label { display: grid; gap: 5px; font-weight: 650; }
+  select { width: 100%; padding: 9px; font: inherit; border: 1px solid #8199ab; color: var(--ink); border-radius: 6px; background: white; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 8px 18px; border: 0; padding: 0; margin: 12px 0 0; }
+  fieldset label { display: inline; font-weight: 500; }
+  legend { padding: 0; font-weight: 650; }
+  input { accent-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #eff5f7; }
+  tbody tr:last-child td { border: 0; }
+  .scroll { overflow-x: auto; }
+  dt { color: var(--muted); font-size: 0.85rem; }
+  dd { margin: 0 0 10px; font-weight: 600; }
+  dl { margin: 0; }
+  .yes { color: #00695d; font-weight: 700; }
+  .status { color: var(--muted); margin: 8px 0 0; }
+  button { padding: 7px 12px; font: inherit; color: var(--ink); border: 1px solid #94aabc; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover, button[aria-pressed="true"] { color: #065c53; border-color: var(--accent); background: #e9f7f3; }
+  .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .candidate { padding: 4px 8px; text-align: left; }
+  .tree { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+  .tree h3 { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .parents { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tree-node { display: inline-block; overflow-wrap: anywhere; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #eff5f7; }
+  .tree-node.evidence { border-color: var(--accent); background: #e9f7f3; }
+  .tree-node.leaf { font-weight: 700; }
+  .edge { margin-left: 12px; color: var(--muted); font-size: .82rem; }
+  .breakdown { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 10px; margin-top: 16px; }
+  .breakdown div { padding: 8px 10px; background: #eff5f7; border-radius: 6px; }
+  .breakdown dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .chart-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .chart-title h2 { margin: 0; }
+  .chart-title label { display: flex; align-items: center; gap: 9px; }
+  .chart-title select { width: auto; padding: 6px 8px; }
+  .chart-note { margin: 8px 0 12px; color: var(--muted); font-size: .88rem; }
+  .score-chart { display: grid; gap: 8px; }
+  .score-row { --series: #4775a9; display: grid; grid-template-columns: minmax(8.8rem, 1.2fr) minmax(3rem, 4fr) minmax(3.2rem, auto); gap: 10px; align-items: center; min-height: 25px; font-size: .9rem; }
+  .score-row[data-method="1"] { --series: #9a5900; }
+  .score-row[data-method="2"] { --series: #08776b; }
+  .score-row[data-method="3"] { --series: #675097; }
+  .score-row.is-current .score-label { font-weight: 750; }
+  .score-track { height: 12px; background: #e8eff2; border-radius: 3px; overflow: hidden; }
+  .score-fill { display: block; height: 100%; background: var(--series); }
+  .score-value, .heat-score, .heat-delta { font-variant-numeric: tabular-nums; }
+  .score-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; }
+  .mini-heading { margin: 18px 0 8px; font-size: 1rem; }
+  .heatmap { margin-top: 14px; min-width: 505px; }
+  .heatmap th { font-weight: 650; }
+  .heatmap tbody th { background: none; font-size: .86rem; }
+  .heatmap td { padding: 5px; }
+  .heatmap button { width: 100%; display: grid; justify-items: start; gap: 1px; padding: 6px 8px; background: var(--heat, #edf3f5); border-color: transparent; }
+  .heatmap button:hover, .heatmap button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .heat-score { font-weight: 730; font-size: .92rem; }
+  .heat-delta { font-size: .72rem; color: #33495d; }
+  .heat-delta.up { color: #00584e; }
+  .heat-delta.down { color: #873d2e; }
+  [hidden] { display: none !important; }
+  @media (max-width: 650px) { .controls, .details { grid-template-columns: 1fr; } }
+</style>
+<header><div><h1>MultiFarm 中英本体对齐</h1><nav aria-label="页面导航" id="navigation" hidden>
+  <a href="#inputs">核心用例</a><a href="#evidence">父类证据与排名</a><a href="#overview">留出测试图表</a>
+</nav></div></header>
+<main>
+  <section id="empty">当前还没有实验结果。运行 <code>python align.py run</code> 生成结果后，重新打开本页。</section>
+  <section id="inputs" hidden>
+    <div class="controls">
+      <label>本体对<select id="pair"></select></label>
+      <label>中文类别<select id="category"></select></label>
+    </div>
+    <fieldset>
+      <legend>评分方法</legend>
+      <label><input type="radio" name="method" value="0" checked> 仅名称</label>
+      <label><input type="radio" name="method" value="1"> 名称＋固定混合</label>
+      <label><input type="radio" name="method" value="2"> 名称＋保守重排</label>
+      <label id="ancestor-method" hidden><input type="radio" name="method" value="3"> <span id="ancestor-label">名称＋两层祖先重排</span></label>
+    </fieldset>
+    <div class="examples">
+      <button id="wrong-example" type="button" hidden>查看错例</button>
+      <button id="bonus-example" type="button" hidden>查看加分示例</button>
+      <button id="ancestor-example" type="button" hidden>查看两层祖先示例</button>
+    </div>
+  </section>
+  <div id="details" class="details" hidden>
+    <section><h2>中文类别与参考答案</h2><dl id="source"></dl></section>
+    <section><h2>本体对评测</h2><div class="scroll" id="metrics"></div></section>
+  </div>
+  <section id="results" hidden>
+    <h2>英文候选</h2>
+    <div class="scroll" id="ranking"></div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </section>
+  <section id="evidence" hidden>
+    <h2>候选的父类关系与分数</h2>
+    <div class="details" id="trees"></div>
+    <p class="chart-note" id="ancestor-path" hidden></p>
+    <dl class="breakdown" id="scores"></dl>
+    <h3 class="mini-heading" id="score-title">三种方法的候选分数</h3>
+    <div id="score-comparison"></div>
+  </section>
+  <section id="overview" hidden>
+    <div class="chart-title">
+      <h2>留出测试对比</h2>
+      <label>指标<select id="overview-metric"><option value="f1">F1</option><option value="precision">精确率</option><option value="recall">召回率</option></select></label>
+    </div>
+    <p id="overview-note" class="chart-note"></p>
+    <div id="macro-chart"></div>
+    <h3 class="mini-heading">各测试方向的结果</h3>
+    <p class="chart-note">小字为相对仅名称法的差值。点击数值可查看对应方法和本体对。</p>
+    <div id="direction-chart" class="scroll"></div>
+  </section>
+</main>
+<script src="results/demo-data.js"></script>
+<script>
+  const get = id => document.getElementById(id);
+  const pairs = window.MULTIFARM_RESULTS || [];
+  const pairSelect = get('pair');
+  const categorySelect = get('category');
+  const methodInputs = [...document.querySelectorAll('input[name="method"]')].slice(0, pairs[0]?.metrics.length || 3);
+  const format = number => number == null ? '—' : number.toFixed(3);
+  const signed = number => number > 0 ? `+${format(number)}` : format(number);
+  const metricLabels = {f1: 'F1', precision: '精确率', recall: '召回率'};
+
+  function node(tag, content) {
+    const element = document.createElement(tag);
+    element.textContent = content;
+    return element;
+  }
+
+  function table(headers, records, rowHeaders = false) {
+    const result = document.createElement('table');
+    const headings = result.createTHead().insertRow();
+    for (const text of headers) {
+      const heading = node('th', text);
+      heading.scope = 'col';
+      headings.append(heading);
+    }
+    const body = result.createTBody();
+    records.forEach((record) => {
+      const row = body.insertRow();
+      record.forEach((value, index) => {
+        const cell = node(rowHeaders && index === 0 ? 'th' : 'td', '');
+        if (rowHeaders && index === 0) cell.scope = 'row';
+        if (value instanceof HTMLElement) cell.append(value);
+        else cell.textContent = value;
+        row.append(cell);
+      });
+    });
+    return result;
+  }
+
+  function bars(rows, label) {
+    const chart = node('div', '');
+    chart.className = 'score-chart';
+    chart.setAttribute('role', 'group');
+    chart.setAttribute('aria-label', label);
+    for (const [index, row] of rows.entries()) {
+      const line = node('div', '');
+      line.className = row.current ? 'score-row is-current' : 'score-row';
+      line.dataset.method = String(index);
+      const name = node('span', row.label);
+      name.className = 'score-label';
+      const track = node('div', '');
+      track.className = 'score-track';
+      track.setAttribute('aria-hidden', 'true');
+      if (row.value != null) {
+        const fill = node('span', '');
+        fill.className = 'score-fill';
+        fill.style.width = `${Math.max(0, Math.min(1, row.value)) * 100}%`;
+        track.append(fill);
+      }
+      const value = node('span', row.value == null ? '未进前三' : `${format(row.value)}${row.detail || ''}`);
+      value.className = 'score-value';
+      line.append(name, track, value);
+      chart.append(line);
+    }
+    const axis = node('div', '');
+    axis.className = 'score-row';
+    axis.setAttribute('aria-hidden', 'true');
+    const ticks = node('div', '');
+    ticks.className = 'score-scale';
+    for (const tick of ['0', '0.25', '0.50', '0.75', '1.00']) ticks.append(node('span', tick));
+    axis.append(node('span', ''), ticks, node('span', ''));
+    chart.append(axis);
+    return chart;
+  }
+
+  const holdout = pairs.map((pair, index) => ({pair, index})).filter(item => ['新留出测试', '新方向验证'].includes(item.pair.split));
+
+  function updateHeatSelection() {
+    for (const cell of get('direction-chart').querySelectorAll('button')) {
+      const selected = cell.dataset.pair === pairSelect.value && methodInputs[Number(cell.dataset.method)].checked;
+      cell.setAttribute('aria-pressed', String(selected));
+    }
+  }
+
+  function showOverview() {
+    if (!holdout.length) return;
+    const metric = get('overview-metric').value;
+    get('overview-note').textContent = `${holdout.length} 个新留出测试方向的宏平均，每个方向等权。分数范围为 0–1。`;
+    get('macro-chart').replaceChildren(bars(methodInputs.map((_, method) => ({
+      label: holdout[0].pair.metrics[method].method,
+      value: holdout.reduce((sum, {pair}) => sum + pair.metrics[method][metric], 0) / holdout.length,
+    })), `测试方向的${metricLabels[metric]}宏平均`));
+    const matrix = table(['本体对', ...holdout[0].pair.metrics.map(row => row.method)], holdout.map(({pair, index}) => [
+      pair.name,
+      ...pair.metrics.map((row, method) => {
+        const delta = row[metric] - pair.metrics[0][metric];
+        const cell = node('button', '');
+        cell.type = 'button';
+        cell.dataset.pair = String(index);
+        cell.dataset.method = String(method);
+        const color = delta < 0 ? '158, 72, 46' : '8, 118, 106';
+        cell.style.setProperty('--heat', `rgba(${color}, ${.06 + Math.min(Math.abs(delta), .5) * .65})`);
+        const value = node('span', format(row[metric]));
+        value.className = 'heat-score';
+        const comparison = node('span', method ? `Δ ${signed(delta)}` : '基线');
+        comparison.className = `heat-delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}`;
+        cell.append(value, comparison);
+        cell.setAttribute('aria-label', `${pair.name}，${row.method}，${metricLabels[metric]} ${format(row[metric])}`);
+        cell.addEventListener('click', () => {
+          pairSelect.selectedIndex = index;
+          methodInputs[method].checked = true;
+          showPair();
+          pairSelect.focus();
+        });
+        return cell;
+      }),
+    ]), true);
+    matrix.className = 'heatmap';
+    matrix.setAttribute('aria-label', `按本体对比较${metricLabels[metric]}`);
+    get('direction-chart').replaceChildren(matrix);
+    updateHeatSelection();
+  }
+
+  function tree(title, label, parents, matched) {
+    const panel = node('div', '');
+    panel.className = 'tree';
+    const branches = node('div', '');
+    branches.className = 'parents';
+    panel.append(node('h3', title), branches);
+    if (parents.length) {
+      for (const parent of parents) {
+        const branch = node('span', parent);
+        branch.className = parent === matched ? 'tree-node evidence' : 'tree-node';
+        branches.append(branch);
+      }
+      const edge = node('span', '↓ 直接子类');
+      edge.className = 'edge';
+      panel.append(edge);
+    } else {
+      branches.append(node('span', '直接父类为空'));
+    }
+    const leaf = node('span', label);
+    leaf.className = 'tree-node leaf';
+    panel.append(leaf);
+    return panel;
+  }
+
+  function showEvidence(category, candidate, method) {
+    get('trees').replaceChildren(
+      tree('中文类别', category.label, category.parents, candidate.source_parent),
+      tree('英文候选', candidate.label, candidate.parents, candidate.target_parent),
+    );
+    const scores = [
+      ['名称分', format(candidate.name_score)],
+      ['父类相似度', format(candidate.parent_score)],
+      ['父类调整', signed(candidate.adjustment)],
+      ['最终排序分', format(candidate.score)],
+    ];
+    if (method >= 2) scores.push(['用于过阈值的名称分', format(candidate.confidence)]);
+    const ancestor = get('ancestor-path');
+    ancestor.hidden = !candidate.source_path;
+    if (candidate.source_path) {
+      ancestor.textContent = `${candidate.source_path}（${candidate.source_depth} 层） ⇄ ${candidate.target_path}（${candidate.target_depth} 层）`;
+      scores.push(['祖先名称相似度', format(candidate.ancestor_similarity)], ['衰减后结构分', format(candidate.ancestor_score)]);
+    }
+    get('scores').replaceChildren(...scores.map(([label, value]) => {
+      const item = node('div', '');
+      item.append(node('dt', label), node('dd', value));
+      return item;
+    }));
+    const pair = pairs[Number(pairSelect.value)];
+    get('score-title').textContent = `${candidate.label} 在各方法下的排序分与名次`;
+    get('score-comparison').replaceChildren(bars(pair.metrics.map((row, index) => {
+      const match = category.rankings[index].find(item => item.target_uri === candidate.target_uri);
+      return {label: row.method, value: match?.score, detail: match ? ` · 第 ${match.rank} 位` : '', current: index === method};
+    }), `英文候选 ${candidate.label} 的分数与排名`));
+  }
+
+  function showCategory(candidateIndex = 0) {
+    const pair = pairs[Number(pairSelect.value)];
+    const category = pair.categories[Number(categorySelect.value)];
+    const method = methodInputs.findIndex(input => input.checked);
+    const source = get('source');
+    source.replaceChildren();
+    for (const [label, value] of [
+      ['中文名称', category.label],
+      ['英译', category.translation],
+      ['直接父类', category.parents.join('、') || '—'],
+      ['参考答案', category.reference.join('、') || '此类无参考匹配'],
+    ]) source.append(node('dt', label), node('dd', value));
+    const candidates = category.rankings[method];
+    const ranking = table(['排名', '英文类别', '名称分', '父类分', '父类调整', '排序分', '参考命中'], candidates.map((item, index) => {
+      const button = node('button', item.label);
+      button.type = 'button';
+      button.className = 'candidate';
+      button.setAttribute('aria-pressed', String(index === candidateIndex));
+      button.addEventListener('click', () => {
+        for (const control of ranking.querySelectorAll('button')) control.setAttribute('aria-pressed', String(control === button));
+        showEvidence(category, item, method);
+      });
+      return [item.rank, button, format(item.name_score), format(item.parent_score), signed(item.adjustment), format(item.score), item.correct ? '命中' : '—'];
+    }));
+    [...ranking.tBodies[0].rows].forEach((row, index) => {
+      if (candidates[index].correct) row.cells[6].className = 'yes';
+    });
+    get('ranking').replaceChildren(ranking);
+    const thresholdLabel = method >= 2 ? '名称分阈值' : '输出阈值';
+    const prediction = candidates[0].accepted ? `输出匹配：${candidates[0].label}` : '首选候选未达到输出阈值，留空';
+    get('status').textContent = `${prediction} · ${thresholdLabel} ${format(pair.metrics[method].threshold)}`;
+    showEvidence(category, candidates[candidateIndex], method);
+    updateHeatSelection();
+  }
+
+  function showPair(categoryIndex = 0, candidateIndex = 0) {
+    const pair = pairs[Number(pairSelect.value)];
+    const options = pair.categories.map((item, index) => new Option(item.label, index));
+    categorySelect.replaceChildren(...options);
+    categorySelect.selectedIndex = categoryIndex;
+    const headers = ['方法', 'Precision', 'Recall', 'F1', '同量命中'];
+    const extended = pair.metrics[0].tp != null;
+    if (extended) headers.push('TP / FP / FN');
+    get('metrics').replaceChildren(table(headers, pair.metrics.map(row => {
+      const values = [row.method, format(row.precision), format(row.recall), format(row.f1), `${row.budget_correct}/${row.budget}`];
+      if (extended) values.push(`${row.tp} / ${row.fp} / ${row.fn}`);
+      return values;
+    })));
+    showCategory(candidateIndex);
+  }
+
+  function findExample(method, candidateIndex, preferPair = '', validationOnly = false) {
+    const matches = [];
+    pairs.forEach((pair, pairIndex) => pair.categories.forEach((category, categoryIndex) => {
+      if (validationOnly && pair.split !== '新方向验证') return;
+      const index = candidateIndex(category);
+      if (index >= 0) matches.push({ pairIndex, categoryIndex, method, index });
+    }));
+    return matches.find(item => pairs[item.pairIndex].name === preferPair) || matches[0];
+  }
+
+  function openExample(example) {
+    pairSelect.selectedIndex = example.pairIndex;
+    methodInputs[example.method].checked = true;
+    showPair(example.categoryIndex, example.index);
+  }
+
+  if (pairs.length) {
+    get('empty').hidden = true;
+    for (const id of ['navigation', 'inputs', 'details', 'results', 'evidence']) get(id).hidden = false;
+    if (holdout.length) {
+      get('overview').hidden = false;
+      get('overview-metric').addEventListener('change', showOverview);
+      showOverview();
+    } else {
+      get('navigation').querySelector('a[href="#overview"]').hidden = true;
+    }
+    pairSelect.replaceChildren(...pairs.map((pair, index) => new Option(`${pair.name}（${pair.split}）`, index)));
+    const wrong = findExample(1, category => {
+      if (!category.rankings[0][0].correct || category.rankings[1][0].correct) return -1;
+      return category.rankings[1].findIndex(candidate => candidate.correct);
+    }, 'confof-cn → cmt-en');
+    const bonus = findExample(2, category => category.rankings[2].findIndex(candidate => candidate.adjustment > 0 && candidate.correct));
+    let ancestor = null;
+    if (methodInputs.length === 4) {
+      get('ancestor-method').hidden = false;
+      get('ancestor-label').textContent = pairs[0].metrics[3].method;
+      const corrected = findExample(3, category => !category.rankings[0][0].correct && category.rankings[3][0].correct ? 0 : -1, '', true);
+      const usesGrandparent = candidate => candidate.adjustment > 0 && Math.max(candidate.source_depth, candidate.target_depth) > 1;
+      const accepted = findExample(3, category => category.rankings[3].findIndex(candidate =>
+        candidate.accepted && candidate.correct && usesGrandparent(candidate)
+      ), '', true);
+      ancestor = corrected || accepted || findExample(3, category => category.rankings[3].findIndex(usesGrandparent), '', true);
+      if (corrected) get('ancestor-example').textContent = '查看首选纠错示例';
+    }
+    for (const [id, example] of [['wrong-example', wrong], ['bonus-example', bonus], ['ancestor-example', ancestor]]) {
+      if (!example) continue;
+      get(id).hidden = false;
+      get(id).addEventListener('click', () => openExample(example));
+    }
+    pairSelect.addEventListener('change', () => showPair());
+    categorySelect.addEventListener('change', () => showCategory());
+    for (const control of methodInputs) control.addEventListener('change', () => showCategory());
+    if (wrong) openExample(wrong);
+    else showPair();
+  }
+</script>
+</html>

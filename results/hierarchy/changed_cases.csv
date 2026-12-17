@@ -1,0 +1,4 @@
+﻿pair,method,against,mode,change,source_uri,source,before,after,reference
+sigkdd-cn → confof-en,名称＋固定混合,名称,实际输出,introduced_error,http://sigkdd_cn#c-6050301-6521685,程序委员会成员,member of program committee,留空,member of program committee
+sigkdd-cn → confof-en,名称＋固定混合,名称,实际输出,introduced_error,http://sigkdd_cn#c-6365815-5757026,程序委员会主席,chair of program committee,留空,chair of program committee
+cmt-cn → confof-en,名称＋固定混合,名称,实际输出,introduced_error,http://cmt_cn#c-4552189-4088662,程序委员会主席,chair of program committee,留空,chair of program committee
