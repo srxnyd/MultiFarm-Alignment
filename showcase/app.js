@@ -148,12 +148,14 @@ function renderGraph() {
     for(const row of origin.rankings[state.method]) {
       if(state.local || row.accepted) {
         include(1,row.target_uri);
-        cross.push({from:origin.uri,to:row.target_uri,color:classify(origin,row),row});
+        if(row.accepted && origin.gold.length) {
+          cross.push({from:origin.uri,to:row.target_uri,color:classify(origin,row),row});
+        }
       }
     }
   }
   const svg=figure($('network'),'双本体对齐图谱',state.pair+' · '+d.labels[state.method],'graph-svg');
-  const legend=[['正确输出',colors.green],['错误输出',colors.red],['未输出或无参考',colors.grey]];
+  const legend=[['正确输出',colors.green],['错误输出',colors.red]];
   legend.forEach(([label,color],i)=>{
     line(svg,65+i*325,846,115+i*325,846,color,{'stroke-width':5,'stroke-dasharray':'9 5'});
     type(svg,125+i*325,853,label);
