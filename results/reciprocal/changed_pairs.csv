@@ -1,0 +1,13 @@
+﻿pair,method,event,source_uri,target_uri,source,target,correct
+sigkdd-cn → conference-en,规范化名称,移除输出,http://sigkdd_cn#c-6050301-6521685,http://conference_en#c-7083736-5358963,程序委员会成员,program committee,False
+sigkdd-cn → conference-en,规范化名称,移除输出,http://sigkdd_cn#c-6365815-5757026,http://conference_en#c-7083736-5358963,程序委员会主席,program committee,False
+sigkdd-cn → conference-en,规范化名称,移除输出,http://sigkdd_cn#c-6664580-6059396,http://conference_en#c-1361841-8115621,组织委员会成员,organizing committee,False
+sigkdd-cn → conference-en,双向竞争,移除输出,http://sigkdd_cn#c-6050301-6521685,http://conference_en#c-7083736-5358963,程序委员会成员,program committee,False
+sigkdd-cn → conference-en,双向竞争,移除输出,http://sigkdd_cn#c-6365815-5757026,http://conference_en#c-7083736-5358963,程序委员会主席,program committee,False
+sigkdd-cn → conference-en,双向竞争,移除输出,http://sigkdd_cn#c-6664580-6059396,http://conference_en#c-1361841-8115621,组织委员会成员,organizing committee,False
+sigkdd-cn → conference-en,双向竞争＋祖先证据,移除输出,http://sigkdd_cn#c-6050301-6521685,http://conference_en#c-7083736-5358963,程序委员会成员,program committee,False
+sigkdd-cn → conference-en,双向竞争＋祖先证据,移除输出,http://sigkdd_cn#c-6365815-5757026,http://conference_en#c-7083736-5358963,程序委员会主席,program committee,False
+sigkdd-cn → conference-en,双向竞争＋祖先证据,移除输出,http://sigkdd_cn#c-6664580-6059396,http://conference_en#c-1361841-8115621,组织委员会成员,organizing committee,False
+cmt-cn → confof-en,规范化名称,移除输出,http://cmt_cn#c-8753804-8891083,http://confOf_en#c-3591696-5011250,程序委员会,chair of program committee,False
+cmt-cn → confof-en,双向竞争,移除输出,http://cmt_cn#c-8753804-8891083,http://confOf_en#c-3591696-5011250,程序委员会,chair of program committee,False
+cmt-cn → confof-en,双向竞争＋祖先证据,移除输出,http://cmt_cn#c-8753804-8891083,http://confOf_en#c-3591696-5011250,程序委员会,chair of program committee,False

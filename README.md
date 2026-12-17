@@ -46,6 +46,16 @@
 
 ## 输出
 
+### 规范化名称与双向竞争复测
+
+运行 `python reciprocal_eval.py`，结果写到 [results/reciprocal](results/reciprocal)。可以用 `--output` 指定其他目录。方法对译文与英文标签做分词、去常见虚词、简单复数归一和词序规范化，将规范化后的字符相似度与原名称分结合。实验另外比较了双向竞争扣分和祖先证据加分。权重、阈值用既有八方向选择，复测六方向与调参组的无序本体对分离。这六个方向此前已评测过。
+
+六方向复测中，规范化方法将宏平均 F1 从 **0.630 提高到 0.650**，宏平均 Precision 从 **0.747 提高到 0.797**，宏平均 Recall 保持 **0.579**。错误输出由 **11** 条减到 **7** 条，正确匹配保持 **29** 条。旧名称方法使用同一数值阈值 0.85 时，宏平均 F1 为 **0.645**，有 8 条错误输出。双向竞争和祖先加分版本在这六个方向上与规范化名称方法的实际输出相同。
+
+[summary.md](results/reciprocal/summary.md) 汇总新旧方法和阈值对照。[metrics.csv](results/reciprocal/metrics.csv) 按方向给出 P/R/F1 和 TP/FP/FN，[changed_pairs.csv](results/reciprocal/changed_pairs.csv) 列出相对原名称基线的输出变化，`candidates.csv` 保存各分数、名次和输出状态。
+
+离线演示的“实验分析”页顶部展示本轮复测。[下载 16:9 SVG](showcase/exports/10-reciprocal-results.svg)。重新评测后运行 `python showcase/plot_reciprocal.py`，从结果 CSV 重建此图。
+
 ### 两层祖先消融
 
 运行 `python hierarchy_eval.py`。新结果和离线演示存入 `results/hierarchy`。第四个方法在名称前三候选上比较双方的直接父类和祖父类。最短路径每多一层就乘以 `0.85`，忽略 `owl:Thing` 和无法计算名称相似度的祖先。名称分差限制、结构加分门槛和名称分输出规则与直接父类保守重排相同。
