@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiFarm · 中英文会议本体对齐</title><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="app.js"></script></head>
+<body>
+<header><div><strong>MultiFarm Alignment</strong><span>知识图谱与知识工程</span></div><button id="full">课堂全屏</button></header>
+<main>
+<div class="hero"><h1>中英文学术会议本体对齐</h1><p>从真实类别、候选排序和祖先路径，追溯每一次匹配。</p></div>
+<nav aria-label="系统导航"><button data-page="overview">系统总览</button><button data-page="graph">本体图谱</button><button data-page="align">交互对齐</button><button data-page="analysis">实验分析</button></nav>
+<section id="overview">
+<h2>课堂演示</h2><div id="cases"></div><div id="summary" class="stats"></div>
+<div class="panel"><h3>读图口径</h3><p>多层结构证据可以给候选加分。只有输出与参考答案的命中状态发生变化，才计入实际纠错或引入错误。</p><p>六个验证方向与既有方向分开统计，涉及此前使用过的本体组合。历史错例单独展示。</p><p><a href="../demo.html">打开原有对齐演示</a> · <a href="../visualizations/index.html">打开原有可视化图集</a></p></div>
+</section>
+<section id="controls" hidden>
+<div class="controls"><label>本体方向<select id="pair"></select></label><label>中文源类别<select id="source"></select></label><label>对齐方法<select id="method"></select></label></div>
+<div id="lecture" hidden><strong id="lecture-title"></strong> <button id="next">下一案例</button></div>
+</section>
+<section id="graph" hidden>
+<div class="controls"><label>搜索中英文节点<input id="query" type="search" placeholder="输入类别名称"></label><label>搜索结果<select id="hits"></select></label>
+<button id="locate">定位</button><button id="scope"></button><button id="zoomout" aria-label="缩小">−</button><button id="zoomin" aria-label="放大">＋</button><button id="reset">复位</button></div>
+<p class="note">拖动节点调整布局，拖动画布平移，滚轮缩放。蓝色环表示直接父类，紫色环表示祖父类。</p>
+<div id="node-info" class="note" aria-live="polite"></div><div id="network"></div>
+</section>
+<section id="align" hidden><div id="ranks"></div><div id="candidate"></div><div id="trace"></div></section>
+<section id="analysis" hidden>
+<div class="controls"><label>实验分组<select id="split"></select></label><label>相对仅名称的对照方法<select id="comparison"></select></label><label>正确性口径<select id="mode"><option>实际输出</option><option>首选</option></select></label></div>
+<div id="analysis-note" class="note"></div><div id="charts"></div>
+</section>
+</main><footer>MultiFarm OWL、官方类别等价参考与项目存档实验数据</footer>
+<noscript>请启用 JavaScript 查看离线演示。</noscript>
+</body></html>
